@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09100f">
+  <meta name="description" content="Cofre Local — gerenciador de credenciais local e privado.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230c1513'/%3E%3Cpath d='M20 29v-7a12 12 0 0124 0v7' fill='none' stroke='%236ee7b7' stroke-width='5' stroke-linecap='round'/%3E%3Crect x='14' y='27' width='36' height='27' rx='7' fill='%2322c993'/%3E%3Ccircle cx='32' cy='39' r='4' fill='%23091512'/%3E%3Cpath d='M32 42v6' stroke='%23091512' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=20260921-redesign">
+  <title>Cofre Local</title>
+</head>
+<body>
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-orbit" aria-hidden="true"></div>
+    <main class="auth-card">
+      <div class="brand-lock" aria-hidden="true"><span></span></div>
+      <p class="eyebrow">AMBIENTE PRIVADO</p>
+      <h1>COFRE <span>LOCAL</span></h1>
+
+      <section id="setup-panel" hidden>
+        <p class="auth-copy">Crie o acesso principal deste navegador. Nenhuma senha padrão será utilizada.</p>
+        <form id="setup-form" class="auth-form">
+          <label>Nome do usuário<input id="setup-username" autocomplete="username" required minlength="3" maxlength="50" placeholder="Seu usuário"></label>
+          <label>Senha principal<input id="setup-password" type="password" autocomplete="new-password" required minlength="10" placeholder="Mínimo de 10 caracteres"></label>
+          <div id="setup-strength" class="password-meter"><i></i><span>Use uma frase longa e exclusiva</span></div>
+          <label>Confirmar senha<input id="setup-confirm" type="password" autocomplete="new-password" required minlength="10" placeholder="Digite novamente"></label>
+          <button class="btn btn-primary btn-wide" type="submit">CRIAR MEU COFRE <span>→</span></button>
+        </form>
+      </section>
+
+      <section id="login-panel" hidden>
+        <p class="auth-copy">Desbloqueie seu cofre para continuar.</p>
+        <form id="login-form" class="auth-form">
+          <label>Usuário<input id="login-username" autocomplete="username" required placeholder="Seu usuário"></label>
+          <label>Senha principal<input id="login-password" type="password" autocomplete="current-password" required placeholder="Sua senha principal"></label>
+          <p id="login-error" class="form-error" role="alert"></p>
+          <button class="btn btn-primary btn-wide" type="submit">DESBLOQUEAR COFRE <span>→</span></button>
+        </form>
+      </section>
+      <section id="mfa-panel" hidden>
+        <p class="auth-copy" id="mfa-copy">Digite o código de 6 dígitos exibido no seu aplicativo autenticador.</p>
+        <div id="mfa-enrollment" hidden style="margin-bottom:18px"><img id="mfa-qr" alt="QR Code para configurar o autenticador" style="width:190px;border-radius:12px;background:white;padding:8px"><p class="field-note">Escaneie o QR Code e confirme com o primeiro código.</p><details><summary>Ver chave manual e códigos de recuperação</summary><p id="mfa-secret" class="reveal-box"></p><pre id="recovery-codes" class="reveal-box" style="white-space:pre-wrap"></pre></details></div>
+        <form id="mfa-form" class="auth-form">
+          <label>Código do autenticador<input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" required maxlength="32" placeholder="000 000"></label>
+          <p id="mfa-error" class="form-error" role="alert"></p>
+          <button class="btn btn-primary btn-wide" type="submit">CONFIRMAR CÓDIGO <span>→</span></button>
+        </form>
+      </section>
+      <p class="auth-foot"><span class="status-dot"></span> Os dados permanecem cifrados neste navegador</p>
+    </main>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="mini-lock"><span></span></div><div><b>COFRE</b><em>LOCAL</em></div></div>
+      <nav aria-label="Menu principal">
+        <button class="nav-item active" data-view="dashboard"><span data-icon="grid"></span>Dashboard</button>
+        <button class="nav-item" data-view="passwords"><span data-icon="key"></span>Senhas <small id="nav-count">0</small></button>
+        <button class="nav-item" data-view="categories"><span data-icon="tag"></span>Categorias</button>
+        <button class="nav-item" data-view="generator"><span data-icon="spark"></span>Gerador de senhas</button>
+        <button class="nav-item" data-view="settings"><span data-icon="gear"></span>Configurações</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="security-card"><span class="status-dot"></span><div><b>Proteção ativa</b><small>Criptografia AES-GCM</small></div></div>
+        <button id="logout-btn" class="nav-item danger"><span data-icon="logout"></span>Bloquear e sair</button>
+        <div class="profile"><div id="profile-avatar">A</div><div><b id="profile-name">Administrador</b><small>Cofre pessoal</small></div></div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <button id="menu-btn" class="icon-btn menu-btn" aria-label="Abrir menu"><span data-icon="menu"></span></button>
+        <div class="search-wrap"><span data-icon="search"></span><input id="global-search" type="search" placeholder="Pesquisar no cofre..." autocomplete="off"><kbd>⌘ K</kbd></div>
+        <div class="top-actions"><span class="local-badge"><span class="status-dot"></span>Somente local</span><button id="quick-add" class="btn btn-primary"><span data-icon="plus"></span>NOVA CREDENCIAL</button></div>
+      </header>
+
+      <div id="view-root" class="view-root"></div>
+      <footer><span>COFRE LOCAL</span><span>Dados cifrados no dispositivo · Front-end provisório</span></footer>
+    </main>
+  </div>
+
+  <div id="modal" class="modal" hidden aria-modal="true" role="dialog">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card">
+      <button class="modal-close icon-btn" data-close-modal aria-label="Fechar">×</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <script src="app.js?v=20260921-redesign"></script>
+</body>
+</html>

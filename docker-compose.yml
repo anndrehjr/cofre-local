@@ -1,0 +1,45 @@
+# Cofre Local — banco + API + front (nginx). Valores vêm do arquivo .env (copie de .env.example).
+services:
+  cofre-db:
+    image: postgres:16-alpine
+    container_name: cofre-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cofre
+      POSTGRES_USER: cofre
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    networks: [cofre-internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cofre -d cofre"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt: ["no-new-privileges:true"]
+  cofre-bk:
+    build: ./Cofre-BK
+    container_name: cofre-bk
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://cofre:${POSTGRES_PASSWORD}@cofre-db:5432/cofre
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?defina APP_ENCRYPTION_KEY no .env}
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      SESSION_TIMEOUT_MINUTES: "15"
+    depends_on:
+      cofre-db: { condition: service_healthy }
+    networks: [cofre-internal]
+    security_opt: ["no-new-privileges:true"]
+  cofre-front:
+    build: ./Cofre-front
+    container_name: cofre-front
+    restart: unless-stopped
+    depends_on: [cofre-bk]
+    ports:
+      - "127.0.0.1:${COFRE_PORT:-8085}:80"
+    networks: [cofre-internal, default]
+    security_opt: ["no-new-privileges:true"]
+networks:
+  cofre-internal:
+    internal: true
